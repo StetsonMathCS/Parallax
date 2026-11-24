@@ -12,6 +12,10 @@ def connect_as_admin():
     connection = connect_to_db.postgres_user()
     return connection
 
+def connect_as_reader():
+    connection = connect_to_db.reader_user()
+    return connection
+
 def launch_records_backup():
     logger.info("Backing up launch records table")
 
@@ -152,6 +156,47 @@ def tamper_record(test_record_id):
 
     logger.info("Tampered with record %s", test_record_id)
 
+def reader_record_tampering():
+    connection = connect_as_reader()
+
+    logger.info("Connected to database as reader user")
+
+    with connection:
+        logger.info("Starting tampering with a record as reader user")
+
+        test_record_id = 9946
+
+        payload = connection.execute(
+            """
+            SELECT payload
+            FROM raw.launch_records
+            WHERE id = %s;
+            """
+        , (test_record_id,)).fetchone()
+
+        logger.debug(payload[0]["id"])
+
+        payload[0]["id"] = 'tampered_launch_record'
+
+        logger.debug(payload[0]["id"])
+
+        try:
+            connection.execute(
+                """
+                UPDATE raw.launch_records
+                SET payload = %s
+                WHERE id = %s;
+                """
+            , (json.dumps(payload[0]), test_record_id))
+
+            connection.commit()
+
+            logger.info("Tampered with record %s as reader user", test_record_id)
+
+        except Exception as e:
+            logger.error("Error occurred while tampering with record: %s", e)
+
+
 def verify_hash_records():
     hash_verification.payload_hash_verification()
 
@@ -177,11 +222,19 @@ if __name__ == "__main__":
 
 
     try:
-        debug_test_record_id = 9946
-        logger.debug("Debug test record ID: %s", debug_test_record_id)
-        tamper_record(debug_test_record_id)
+        test_record_id = 9946
+        logger.debug("Debug test record ID: %s", test_record_id)
+        tamper_record(test_record_id)
         verify_hash_records()
 
     finally:
-        restore_tampered_record(debug_test_record_id)
+        restore_tampered_record(test_record_id)
+        verify_hash_records()
+
+    try:
+        reader_record_tampering()
+        verify_hash_records()
+
+    finally:
+        restore_tampered_record(test_record_id)
         verify_hash_records()
