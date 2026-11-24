@@ -1,5 +1,4 @@
 import logging, psycopg, os, dotenv
-import os
 
 dotenv.load_dotenv()
 

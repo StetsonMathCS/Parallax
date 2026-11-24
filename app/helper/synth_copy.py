@@ -1,11 +1,10 @@
-import glob, os, json, logging, time
+import json, logging
 
-import datetime
+from datetime import datetime, timezone
 
 from pathlib import Path
 from engine import hashing
 
-logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 # Create Synth Directory
@@ -15,9 +14,7 @@ SYNTH_DIR.mkdir(parents=True, exist_ok=True)
 
 def load_most_recent_original(path):
     files = list(Path(path).glob("*.json"))
-    most_recent = max(files, key=lambda file: datetime.datetime.fromtimestamp(file.stat().st_mtime))
-    # with open(most_recent) as f:
-    #    return json.load(f)
+    most_recent = max(files, key=lambda file: datetime.fromtimestamp(file.stat().st_mtime))
     return most_recent
 
 def synth_pure_copy(path):
@@ -25,7 +22,7 @@ def synth_pure_copy(path):
     pure_copy_dir = SYNTH_DIR / "pure_copy"
     pure_copy_dir.mkdir(parents=True, exist_ok=True)
     original_data = json.load(open(load_most_recent_original(path)))
-    fetched_at = datetime.datetime.now(datetime.timezone.utc)
+    fetched_at = datetime.now(timezone.utc)
     output_file = pure_copy_dir / f"pure_copy_ll2_{fetched_at:%Y%m%dT%H%M%SZ}.json"
     with open(output_file, "w") as f:
         original = original_data["results"]
@@ -41,7 +38,7 @@ def synth_second_source(path):
     synth_src_dir = SYNTH_DIR / "synth_src"
     synth_src_dir.mkdir(parents=True, exist_ok=True)
     original_data = json.load(open(load_most_recent_original(path)))
-    fetched_at = datetime.datetime.now(datetime.timezone.utc)
+    fetched_at = datetime.now(timezone.utc)
     output_file = synth_src_dir / f"synth_src_{fetched_at:%Y%m%dT%H%M%SZ}.json"
     with open(output_file, "w") as f:
         original = original_data["results"]

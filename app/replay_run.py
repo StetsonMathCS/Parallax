@@ -8,7 +8,7 @@ logger = logging.getLogger(__name__)
 
 import write_to_db
 
-DATA_DIR = Path("api/data")
+DATA_DIR = Path(__file__).resolve().parent/ "api" / "data"
 
 # Regex matching 8 digits, literal 'T', 6 digits, and literal 'Z'
 TIMESTAMP_PATTERN = re.compile(r"(\d{8}T\d{6}Z)")
