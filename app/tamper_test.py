@@ -73,7 +73,7 @@ def restore_removed_record(record_id):
 
     logger.info("Restored record %s", record_id)
 
-def remove_record():
+def remove_single_record():
     connection = connect_as_admin()
 
     selected_launch = connection.execute(
@@ -124,7 +124,7 @@ def restore_tampered_record(record_id):
 
     logger.info("Restored record %s", record_id)
 
-def tamper_record(test_record_id):
+def tamper_record_payload(test_record_id):
 
     connection = connect_as_admin()
 
@@ -156,15 +156,13 @@ def tamper_record(test_record_id):
 
     logger.info("Tampered with record %s", test_record_id)
 
-def reader_record_tampering():
+def reader_record_tampering(test_record_id):
     connection = connect_as_reader()
 
     logger.info("Connected to database as reader user")
 
     with connection:
         logger.info("Starting tampering with a record as reader user")
-
-        test_record_id = 9946
 
         payload = connection.execute(
             """
@@ -213,18 +211,18 @@ if __name__ == "__main__":
     launch_records_backup()
 
     try:
-        removed_launch_id, test_record_id = remove_record()
+        removed_launch_id, test_record_id = remove_single_record()
         verify_hash_records()
 
     finally:
         restore_removed_record(removed_launch_id)
         verify_hash_records()
 
+    test_record_id = 9470
+    logger.debug("Debug test record ID: %s", test_record_id)
 
     try:
-        test_record_id = 9946
-        logger.debug("Debug test record ID: %s", test_record_id)
-        tamper_record(test_record_id)
+        tamper_record_payload(test_record_id)
         verify_hash_records()
 
     finally:
@@ -232,7 +230,7 @@ if __name__ == "__main__":
         verify_hash_records()
 
     try:
-        reader_record_tampering()
+        reader_record_tampering(test_record_id)
         verify_hash_records()
 
     finally:
