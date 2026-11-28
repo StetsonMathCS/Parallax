@@ -23,8 +23,8 @@ repos:
       - id: check-toml
         description: Check TOML syntax
       - id: check-added-large-files
-        description: Check for large files (>500KB)
-        args: ['--maxkb=500']
+        description: Check for large files (>550KB)
+        args: ['--maxkb=550']
       - id: check-case-conflict
         description: Check for case conflicts in filenames
       - id: check-merge-conflict

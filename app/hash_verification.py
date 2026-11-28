@@ -1,8 +1,5 @@
 import logging
 
-from pathlib import Path
-from datetime import datetime
-
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
@@ -24,7 +21,7 @@ def payload_hash_verification():
     logger.info("Executing query to retrieve stored records")
     stored_records = connection.execute(
                 """
-                SELECT source_record_id, payload, payload_hash
+                SELECT id, source_record_id, payload, payload_hash
                 FROM raw.launch_records
                 WHERE source_name = 'll2_prod'
                 ORDER BY id ASC;
@@ -36,7 +33,7 @@ def payload_hash_verification():
 
     for stored_record in stored_records:
         try:
-            source_record_id, payload, payload_hash = stored_record
+            id, source_record_id, payload, payload_hash = stored_record
 
             logger.debug("Checking launch ID: %s", source_record_id)
 
@@ -48,7 +45,7 @@ def payload_hash_verification():
             logger.debug("Recomputed payload hash: %s", recomputed_hash)
 
             if recomputed_hash != payload_hash:
-                logger.error("Launch ID %s has a hash mismatch", stored_record[0])
+                logger.error("Launch ID %s at row %s has a hash mismatch", source_record_id, id)
                 logger.debug(payload)
                 mismatch += 1
                 misses.append(source_record_id)
@@ -89,7 +86,7 @@ def content_hash_verification():
     logger.info("Executing query to retrieve stored records")
     stored_records = connection.execute(
                 """
-                SELECT source_record_id, payload, content_hash
+                SELECT id, source_record_id, payload, content_hash
                 FROM raw.launch_records
                 WHERE source_name = 'll2_prod'
                 ORDER BY id ASC;
@@ -101,7 +98,7 @@ def content_hash_verification():
 
     for stored_record in stored_records:
         try:
-            source_record_id, launch, content_hash = stored_record
+            id, source_record_id, launch, content_hash = stored_record
 
             logger.debug("Checking launch ID: %s", source_record_id)
 
@@ -113,7 +110,7 @@ def content_hash_verification():
             logger.debug("Recomputed content hash: %s", recomputed_hash)
 
             if recomputed_hash != content_hash:
-                logger.error("Launch ID %s has a hash mismatch", stored_record[0])
+                logger.error("Launch ID %s at row %s has a hash mismatch", source_record_id, id)
                 logger.debug(launch)
                 mismatch += 1
                 misses.append(source_record_id)
@@ -152,7 +149,7 @@ def chain_hash_verification():
     logger.info("Executing query to retrieve stored records")
     stored_records = connection.execute(
                 """
-                SELECT source_record_id, payload, payload_hash, content_hash, prev_hash, chain_hash
+                SELECT id, source_record_id, payload, payload_hash, content_hash, prev_hash, chain_hash
                 FROM raw.launch_records
                 WHERE source_name = 'll2_prod'
                 ORDER BY id ASC;
@@ -164,11 +161,11 @@ def chain_hash_verification():
 
     for stored_record in stored_records:
         try:
-            source_record_id, launch, payload_hash, content_hash, prev_hash, chain_hash = stored_record
+            id, source_record_id, launch, payload_hash, content_hash, prev_hash, chain_hash = stored_record
             checked += 1
 
             if hashing.payload_hash(launch) != payload_hash:
-                logger.error("Launch ID %s has a payload hash mismatch", stored_record[0])
+                logger.error("Launch ID %s has a payload hash mismatch at row %s", source_record_id, id)
                 logger.debug(launch)
                 mismatch += 1
                 misses.append(source_record_id)
